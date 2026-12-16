@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="900" height="520" fill="#0b1020"/>
+  <rect width="900" height="6" fill="url(#g)"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#e8ecfa">ShipGuard architecture</text>
+  <text x="40" y="76" font-size="14" fill="#93a0c2">Modular monolith · .NET 8 + Angular · Redis is cache/coordination only</text>
+  <g font-size="14" font-weight="600" fill="#e8ecfa" text-anchor="middle">
+    <rect x="40" y="110" width="150" height="70" rx="12" fill="#121933" stroke="#6366f1"/><text x="115" y="140">Browser</text><text x="115" y="160" font-weight="400" fill="#93a0c2" font-size="12">Angular SPA</text>
+    <rect x="250" y="100" width="610" height="320" rx="16" fill="#0f1630" stroke="#263057"/><text x="555" y="124" fill="#a5b4fc">ASP.NET Core 8 (C# 12)</text>
+    <rect x="270" y="140" width="570" height="40" rx="10" fill="#171f3d" stroke="#263057"/><text x="555" y="165" font-weight="500" font-size="13">CorrelationId → RateLimit (Redis) → JWT → policies</text>
+    <rect x="270" y="200" width="130" height="64" rx="10" fill="#121933" stroke="#6366f1"/><text x="335" y="228">identity</text><text x="335" y="246" font-size="11" font-weight="400" fill="#93a0c2">tenants · roles · audit</text>
+    <rect x="410" y="200" width="130" height="64" rx="10" fill="#121933" stroke="#6366f1"/><text x="475" y="228">shipments</text><text x="475" y="246" font-size="11" font-weight="400" fill="#93a0c2">idempotency · carrier webhooks</text>
+    <rect x="550" y="200" width="130" height="64" rx="10" fill="#121933" stroke="#14b8a6"/><text x="615" y="228">risk</text><text x="615" y="246" font-size="11" font-weight="400" fill="#93a0c2">model · review queue</text>
+    <rect x="690" y="200" width="150" height="64" rx="10" fill="#121933" stroke="#6366f1"/><text x="765" y="228">notifications</text><text x="765" y="246" font-size="11" font-weight="400" fill="#93a0c2">domain events → inbox</text>
+    <rect x="270" y="284" width="270" height="50" rx="10" fill="#121933" stroke="#6366f1"/><text x="405" y="314">reconciliation (nightly job)</text>
+    <rect x="550" y="284" width="290" height="50" rx="10" fill="#121933" stroke="#6366f1"/><text x="695" y="314">Simulated carriers (HMAC-signed webhooks)</text>
+    <rect x="270" y="354" width="570" height="48" rx="10" fill="#171f3d" stroke="#263057"/><text x="555" y="383" font-weight="500" font-size="13">Prometheus metrics · Serilog JSON logs · health probes</text>
+    <rect x="300" y="450" width="190" height="50" rx="12" fill="#121933" stroke="#4f46e5"/><text x="395" y="480">PostgreSQL (truth)</text>
+    <rect x="560" y="450" width="190" height="50" rx="12" fill="#121933" stroke="#dc2626"/><text x="655" y="480">Redis (cache, locks)</text>
+  </g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M190 145H248"/><path d="M395 420V448"/><path d="M655 420V448" stroke-dasharray="5 4"/>
+  </g>
+</svg>

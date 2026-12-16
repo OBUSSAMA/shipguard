@@ -1,0 +1,129 @@
+# kubectl apply -f k8s/shipguard.yaml
+# Then: kubectl -n shipguard port-forward svc/shipguard 8080:80     ->  http://localhost:8080
+# DEMO manifests: Postgres uses an emptyDir (data is lost when the pod restarts). Use a managed database in real life.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shipguard
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shipguard-secrets
+  namespace: shipguard
+type: Opaque
+stringData:                       # CHANGE THESE before any real use
+  JWT_SECRET: "k8s-demo-secret-change-me-k8s-demo-secret-change-me-123"
+  DB_PASSWORD: "shipguard"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: postgres, namespace: shipguard }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_DB, value: shipguard }
+            - { name: POSTGRES_USER, value: shipguard }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: shipguard-secrets, key: DB_PASSWORD } }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "shipguard", "-d", "shipguard"] }
+            periodSeconds: 5
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+      volumes: [{ name: data, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: shipguard }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: redis, namespace: shipguard }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata: { labels: { app: redis } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis, namespace: shipguard }
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shipguard, namespace: shipguard, labels: { app: shipguard } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: shipguard } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: shipguard } }
+    spec:
+      containers:
+        - name: shipguard
+          image: shipguard:local           # build it first: docker build -t shipguard:local .
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: shipguard-secrets, key: DB_PASSWORD } }
+            - name: Jwt__Secret
+              valueFrom: { secretKeyRef: { name: shipguard-secrets, key: JWT_SECRET } }
+            - { name: ConnectionStrings__Default, value: "Host=postgres;Port=5432;Database=shipguard;Username=shipguard;Password=$(DB_PASSWORD)" }
+            - { name: Redis__ConnectionString, value: "redis:6379" }
+            - { name: Demo__Seed, value: "true" }
+            - { name: LOG_JSON, value: "true" }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: "1", memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: shipguard, namespace: shipguard }
+spec:
+  selector: { app: shipguard }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+# Optional: needs an ingress controller. *.localtest.me always resolves to 127.0.0.1.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: shipguard, namespace: shipguard }
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shipguard.localtest.me
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: shipguard, port: { number: 80 } } } }

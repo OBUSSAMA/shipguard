@@ -1,0 +1,38 @@
+# Render "Blueprint": New -> Blueprint -> pick this repo. Creates the web service, a Postgres database and a Redis (Key Value) instance.
+databases:
+  - name: shipguard-db
+    plan: free
+    databaseName: shipguard
+    user: shipguard
+
+services:
+  - type: keyvalue
+    name: shipguard-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []            # internal connections only
+
+  - type: web
+    name: shipguard
+    runtime: docker
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: shipguard-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: shipguard-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: shipguard-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: shipguard-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: shipguard-db, property: password }
+      - key: Redis__ConnectionString
+        fromService: { type: keyvalue, name: shipguard-redis, property: connectionString }
+      - key: Jwt__Secret
+        generateValue: true
+      - key: Demo__Seed
+        value: "true"
+      - key: LOG_JSON
+        value: "true"

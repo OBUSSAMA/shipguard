@@ -1,0 +1,15 @@
+{
+  "version": "v1.0.0",
+  "algorithm": "logistic-regression",
+  "trainedAt": "2026-01-10",
+  "trainingNote": "Demo model: weights hand-calibrated on SYNTHETIC logistics rules. scripts/train_risk_model.py shows how a model of the same shape is trained offline. Not a production risk model.",
+  "bias": -4.6,
+  "weights": {
+    "distance": 0.45,
+    "weight": 0.30,
+    "value": 0.35,
+    "carrierRisk": 3.2,
+    "offHours": 0.6,
+    "weather": 1.4
+  }
+}

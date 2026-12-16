@@ -1,0 +1,44 @@
+# One command:  docker compose up --build      ->  http://localhost:8081
+# Demo accounts (password Demo@1234): admin@ / operator@ / reviewer@ / support@ / platform@shipguard.demo
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shipguard
+      POSTGRES_USER: shipguard
+      POSTGRES_PASSWORD: shipguard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shipguard -d shipguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: shipguard:local
+    ports:
+      - "8081:8080"
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=shipguard;Username=shipguard;Password=shipguard"
+      Redis__ConnectionString: "redis:6379"
+      Jwt__Secret: ${JWT_SECRET:-compose-only-secret-change-me-compose-only-secret-123}
+      Demo__Seed: "true"
+      LOG_JSON: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
