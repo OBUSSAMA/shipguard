@@ -4,11 +4,6 @@ ShipGuard simulates a logistics SaaS: shippers (tenants) book shipments with car
 delay/risk before it is routed, doubtful ones go to a human review queue, carriers report tracking through signed
 webhooks, and finance teams reconcile carrier invoices against the quoted prices. **.NET 8 API + Angular UI.**
 
-> **Honesty note.** This is a **portfolio simulation**, not production software. It is the .NET + Angular counterpart of my
-> PayGuard (Spring Boot + React) project: a different domain (logistics instead of payments) on a different stack, written as a
-> **single-deployable modular monolith**, not the microservice architecture a real platform would use.
-> Carriers, carrier invoices, weather and the risk model are **simulations / synthetic data**.
-> See [What is real and what is simulated](#what-is-real-and-what-is-simulated) and [Portfolio notes](#portfolio-notes).
 
 ![architecture](docs/architecture.svg)
 
@@ -150,14 +145,3 @@ JWT validated on every request, policy-based RBAC, every query scoped by the ten
 6. **Reconciliation → Run**: matched / unmatched / discrepancy.
 7. **Settings → Team**: change a role, then **Audit log** shows it. Mention Redis fallback: `docker compose stop redis` and everything still works.
 
-## Portfolio notes
-
-*Edit this section so it describes your real contribution. Interviewers value an honest, specific answer.*
-
-- **Inspiration:** my PayGuard project (payments + fraud detection, Spring Boot + React). Same ideas (risk bands, review queue, idempotency, Redis fallback), new domain and stack.
-- **What I built / extended myself:** *(write here, for example: the shipment state machine, signed carrier webhooks, the Redis fallback layer, reconciliation job, Angular design system and charts, tests, Docker/K8s/CI.)*
-- **Challenges and lessons:** *(for example: keeping the cache key exactly consistent with what the model scores, idempotency with and without Redis, testing with Testcontainers.)*
-
-## Screenshots
-
-Run the app, then `cd scripts && npm i playwright && npx playwright install chromium && node screenshots.mjs`. Images are saved to `docs/screenshots/`.
